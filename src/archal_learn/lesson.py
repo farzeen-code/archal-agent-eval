@@ -121,6 +121,14 @@ def _walk(client: ArchalClient, tape: Any, *, live: bool) -> None:
         print(_short(catalog))
         say("Your Archal key went to Archal. No sandbox exists yet.")
 
+        startable = startable_ids(catalog)
+        print(f"startable now: {len(startable)} ({', '.join(startable) or 'none'})")
+        if "github" not in startable:
+            print()
+            print("Archal is not admitting github right now, so step 2 would fail.")
+            print("Nothing was created and nothing was billed. Try again later.")
+            return
+
         if not steps.show(
             "Start a sandbox with GitHub in it",
             "POST /api/sessions asks for one sandbox containing GitHub.\n"
@@ -298,6 +306,18 @@ def _walk(client: ArchalClient, tape: Any, *, live: bool) -> None:
     finally:
         if open_id is not None:
             _destroy(client, open_id, tape)
+
+def startable_ids(catalog: dict[str, Any]) -> list[str]:
+    """Ids of environments Archal says can boot right now."""
+
+    entries = catalog.get("environments")
+    if not isinstance(entries, list):
+        return []
+    return [
+        str(entry["id"])
+        for entry in entries
+        if isinstance(entry, dict) and entry.get("id") and entry.get("startable")
+    ]
 
 
 class Steps:

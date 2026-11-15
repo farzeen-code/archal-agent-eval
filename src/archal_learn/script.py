@@ -37,7 +37,18 @@ class ScriptedArchal(httpx.BaseTransport):
         )
         path = request.url.path
         if path == "/api/environments" and request.method == "GET":
-            return _json(200, {"environments": [{"id": "github"}, {"id": "slack"}, {"id": "linear"}]})
+            return _json(
+                200,
+                {
+                    "schema": "archal.environment-catalog",
+                    "version": 2,
+                    "environments": [
+                        _descriptor("github"),
+                        _descriptor("slack"),
+                        _descriptor("linear"),
+                    ],
+                },
+            )
         if path == "/api/sessions" and request.method == "POST":
             return _json(201, _session(ready=False))
         if path == f"/api/sessions/{SESSION_ID}" and request.method == "GET":
@@ -109,6 +120,31 @@ def _deny_workspace_key(request: httpx.Request) -> httpx.Response | None:
     if OFFLINE_API_KEY in authorization or SCOPED_TOKEN not in authorization:
         return _json(401, {"message": "workspace key rejected on the data plane", "code": "unauthorized"})
     return None
+
+def _descriptor(environment_id: str) -> dict[str, Any]:
+    """One catalog entry, in the shape of Archal's v2 contract."""
+
+    return {
+        "id": environment_id,
+        "name": environment_id.title(),
+        "availability": "available",
+        "startable": True,
+        "launch": True,
+        "transports": ["rest"],
+        "certification": {
+            "status": "healthy",
+            "admission": "allow",
+            "checkedAt": None,
+            "evidenceSha256": None,
+        },
+        "state": {
+            "readable": True,
+            "writable": True,
+            "resettable": True,
+            "formats": ["json"],
+            "contract": None,
+        },
+    }
 
 
 def _session(*, ready: bool) -> dict[str, Any]:
