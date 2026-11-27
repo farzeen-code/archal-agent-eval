@@ -32,6 +32,8 @@ and every environment's URL plus scoped headers.
 | `python -m archal_eval` | Runs the GitHub + Slack + Linear scenario against three reference agents and checks that the scorer discriminates: the correct one passes, the forgetful and overreaching ones fail. | free offline |
 | `python -m archal_eval --live` | Same scenario against one real sandbox. Prints the host and cost, requires you to type `run`, and aborts before creating anything if an environment is not startable. | ~$0.30/min for three environments |
 
+<img src="assets/lesson.png" width="700" alt="archal_learn showing Step 3 polling and two-key isolation">
+
 ## What a run does
 
 1. Open one sandbox containing GitHub, Slack and Linear.
