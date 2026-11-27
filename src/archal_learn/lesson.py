@@ -1,7 +1,7 @@
 """Interactive lesson. You advance one Archal call at a time.
 
 Offline mode runs the real client against ScriptedArchal. Live mode is the
-same sequence against api.archal.ai, and it asks before creating a sandbox.
+same sequence against the Archal host, and it asks before creating a sandbox.
 
 At every pause: Enter continues, ? explains the step in more detail, q stops.
 """
@@ -301,8 +301,8 @@ def _walk(client: ArchalClient, tape: Any, *, live: bool) -> None:
         print()
         print("What you now have: a Python client that speaks Archal's lifecycle, and")
         print("a scoring pattern that uses only state diff plus reset.")
-        print("Next when you want it: a second app in the same sandbox (Slack or")
-        print("Linear), then an agent that makes the writes itself, then CI.")
+        print("Next: python -m archal_eval opens GitHub, Slack and Linear in one")
+        print("sandbox and scores all three the same way.")
     finally:
         if open_id is not None:
             _destroy(client, open_id, tape)
